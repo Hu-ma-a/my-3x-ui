@@ -1,5 +1,7 @@
 export const meta = { title: '系统设置', auth: true, admin: true };
 
+import { initGlassSwitches } from '../core/glass-switch.js';
+
 const ICON_GLOBE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></svg>';
 
@@ -31,6 +33,7 @@ const DEFAULTS = {
 
 const KEYS = {
   'portal.name': { label: '门户名称', kind: 'text', required: true, span2: true },
+  'portal.publicUrl': { label: '门户域名（对外地址）', kind: 'text', span2: true, hint: '例如 https://portal.example.com；留空则使用环境变量或按访问来源推断，支付回调依赖此地址' },
   'portal.currency': { label: '货币', kind: 'select', required: true, options: [['CNY', '人民币 CNY（¥ 元）'], ['USD', '美元 USD（$）']], hint: '影响门户内所有金额的显示与录入单位；支付网关仍按渠道要求扣款' },
   'portal.registrationEnabled': { label: '开放注册', kind: 'bool', hint: '关闭后新用户无法自助注册，可由管理员在面板侧维护' },
   'portal.manualPayInstructions': { label: '人工转账说明', kind: 'textarea' },
@@ -58,7 +61,7 @@ const GROUPS = [
   {
     title: '门户设置',
     desc: '站点名称、开放注册、充值额度与订阅地址',
-    keys: ['portal.name', 'portal.currency', 'portal.registrationEnabled', 'portal.manualPayInstructions',
+    keys: ['portal.name', 'portal.publicUrl', 'portal.currency', 'portal.registrationEnabled', 'portal.manualPayInstructions',
       'portal.minRechargeCents', 'portal.maxRechargeCents', 'portal.defaultInboundIds', 'portal.subscriptionBaseUrl'],
   },
   {
@@ -97,6 +100,7 @@ export async function render(root, ctx) {
   const ui = ctx.ui;
   const esc = (v) => ui.escape(v == null ? '' : String(v));
   let settings = new Map();
+  let isSuperAdmin = true;
 
   const wrap = document.createElement('div');
   wrap.innerHTML = `<header class="page-head row-between">
@@ -139,6 +143,7 @@ export async function render(root, ctx) {
     const def = KEYS[key];
     if (!def) return '';
     const id = domId(key);
+    const locked = key === 'portal.publicUrl' && !isSuperAdmin;
     const hint = def.hint ? `<p class="hint">${esc(def.hint)}</p>` : '';
     const errorBox = `<p class="error-text hidden" data-error-for="${esc(key)}"></p>`;
     const span = def.span2 || def.kind === 'textarea' ? ' a-span-2' : '';
@@ -207,8 +212,8 @@ export async function render(root, ctx) {
     }
     return `<div class="field${span}">
       <label class="field-label" for="${id}">${esc(def.label)}</label>
-      <input id="${id}" class="input" type="text" name="${esc(key)}" data-key="${esc(key)}" value="${esc(value(key))}">
-      ${errorBox}${hint}
+      <input id="${id}" class="input" type="text" name="${esc(key)}" data-key="${esc(key)}" value="${esc(value(key))}"${locked ? ' disabled' : ''}>
+      ${errorBox}${locked ? '<p class="hint">只有最高权限管理员可以修改门户域名。</p>' : hint}
     </div>`;
   }
 
@@ -221,7 +226,7 @@ export async function render(root, ctx) {
         ${all.map(([v, label]) =>
           `<label class="a-switch">
             <span class="a-switch-label">${esc(label)}</span>
-            <span class="a-switch-control">
+            <span class="a-switch-control" data-color="${v === 'mock' ? '#8b5cf6' : v === 'manual' ? '#ff9500' : '#3291ff'}">
               <input type="checkbox" data-provider="${esc(v)}" ${enabled.includes(v) ? 'checked' : ''} aria-label="${esc(label)}">
               <span class="a-switch-track" aria-hidden="true"></span>
             </span>
@@ -232,7 +237,8 @@ export async function render(root, ctx) {
   }
 
   function groupSection(group) {
-    const fields = group.keys.map((key) => (KEYS[key].kind === 'providers' ? providersHtml() : fieldHtml(key))).join('');
+    const keys = group.keys.filter((key) => key !== 'portal.publicUrl' || isSuperAdmin);
+    const fields = keys.map((key) => (KEYS[key].kind === 'providers' ? providersHtml() : fieldHtml(key))).join('');
     const isXui = group.title === '面板连接';
     return `<section class="card">
       <div class="card-head">
@@ -284,6 +290,7 @@ export async function render(root, ctx) {
   function collect(form) {
     const payload = {};
     form.querySelectorAll('[data-key]').forEach((el) => {
+      if (el.disabled) return;
       const key = el.getAttribute('data-key');
       if (el.hasAttribute('data-bool')) {
         payload[key] = el.checked ? 'true' : 'false';
@@ -349,10 +356,15 @@ export async function render(root, ctx) {
   async function load() {
     box.innerHTML = `<div class="loading-block">${ui.spinner()}<span>正在加载设置…</span></div>`;
     try {
-      const data = (await ctx.api.admin.settings()) || {};
+      const [data, adminInfo] = await Promise.all([
+        ctx.api.admin.settings(),
+        ctx.api.admin.admins().catch(() => null),
+      ]);
+      isSuperAdmin = adminInfo ? Boolean(adminInfo.isSuperAdmin) : true;
       const items = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
       settings = new Map(items.map((item) => [item.key, item]));
       box.innerHTML = formHtml();
+      initGlassSwitches(box);
     } catch (err) {
       if (handleAuthError(ctx, err)) return;
       const msg = err && err.message ? err.message : '加载设置失败，请稍后重试';

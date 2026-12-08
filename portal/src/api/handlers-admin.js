@@ -141,12 +141,12 @@ export function listRecharges(ctx, services) {
 }
 
 export function settings(ctx, services) {
-  return { items: services.admin.settingsList() };
+  return { items: services.admin.settingsList(ctx.user.id) };
 }
 
 export async function updateSettings(ctx, services) {
   const body = await ctx.body();
-  return { items: services.admin.updateSettings(body) };
+  return { items: services.admin.updateSettings(ctx.user.id, body) };
 }
 
 export async function testXui(ctx, services) {

@@ -44,6 +44,8 @@ export class OrderService {
   }
 
   baseUrl(origin) {
+    const configured = String(this.settings.raw('portal.publicUrl') || '').trim();
+    if (configured) return configured.replace(/\/+$/, '');
     if (this.config.publicUrl) return this.config.publicUrl;
     return String(origin || '').replace(/\/+$/, '');
   }

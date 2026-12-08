@@ -291,6 +291,7 @@
 ```
   密钥型字段永远不回传明文（`value` 为空，`hasValue` 表示已配置）。
 - `PUT /api/admin/settings` 请求：`{"portal.name":"…","portal.registrationEnabled":"true", …}`（只允许已知键；空字符串表示清除密钥；未出现的键不变）
+  - `portal.publicUrl`（门户对外域名，如 `https://portal.example.com`）**只有最高权限管理员（第一个管理员账号）可见并可修改**；普通管理员不会在设置列表里看到该键，直接提交返回 `forbidden`。
 - `POST /api/admin/settings/test-xui` → `data={"ok":true,"panelVersion":"…","inbounds":[{"id":1,"remark":"…","protocol":"vless"}],"clientCount":3}`；失败 `{"ok":false,"error":{...}}` 由信封表达。
 
 设置键清单（后端允许的键）：
@@ -298,6 +299,7 @@
 | key | 类型 | 默认 |
 |---|---|---|
 | `portal.name` | string | 3x-ui 用户中心 |
+| `portal.publicUrl` | url(string，http/https) | 空（回退 `PORTAL_PUBLIC_URL` 或按请求推断；仅最高权限管理员可改） |
 | `portal.registrationEnabled` | bool("true"/"false") | true |
 | `portal.currency` | string | CNY |
 | `portal.manualPayInstructions` | string | 请转账后联系管理员确认 |

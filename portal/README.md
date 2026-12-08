@@ -303,7 +303,7 @@ https://sub.example.com/sub/
 | `PORTAL_SECRET` | 无 | 会话/CSRF/签名密钥，生产必填（≥32 字符，低于 16 字符启动会报错） |
 | `PORTAL_ADMIN_USERNAME` | `admin` | 首个管理员用户名 |
 | `PORTAL_ADMIN_PASSWORD` | 无 | 首个管理员密码；未提供时首次启动随机生成并打印一次 |
-| `PORTAL_PUBLIC_URL` | 按请求推断 | 门户对外地址，如 `https://portal.example.com`，用于支付回调 URL |
+| `PORTAL_PUBLIC_URL` | 按请求推断 | 门户对外地址，如 `https://portal.example.com`，用于支付回调 URL；也可在「系统设置 → 门户域名」里配置（仅最高权限管理员可改，后台配置优先） |
 | `PORTAL_TRUST_PROXY` | `false` | 反向代理后设 `true`（信任 `X-Forwarded-For` / `X-Forwarded-Proto`） |
 | `PORTAL_LOG_LEVEL` | `info` | `info` / `debug` |
 | `PORTAL_DEPLOY_MODE` | `local` | `systemd` / `docker` / `local`；决定后台是否提供一键更新 |
@@ -538,6 +538,7 @@ API Token 是较新 3x-ui 才有的功能，入口在「设置 → 安全设定 
 
 ## 相关文档
 
+- [docs/API.md](docs/API.md) —— **完整 API 文档**（认证、用户/管理后台接口、支付回调、错误码、数据结构、curl 示例）
 - [docs/DEPLOY.md](docs/DEPLOY.md) —— 部署与运维手册（Docker / systemd / nginx / 备份恢复 / 排障）
 - [docs/api-contract.md](docs/api-contract.md) —— 前后端 API 契约（接口、订单状态、开通规则、设置键）
 - [docs/frontend-spec.md](docs/frontend-spec.md) —— 前端页面规范

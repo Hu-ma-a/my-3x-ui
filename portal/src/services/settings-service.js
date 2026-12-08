@@ -172,6 +172,20 @@ function normalizeValue(def, rawValue) {
     }
     case 'secret':
       return String(rawValue ?? '').trim();
+    case 'url': {
+      const value = String(rawValue ?? '').trim().replace(/\/+$/, '');
+      if (!value) return '';
+      let parsed;
+      try {
+        parsed = new URL(value);
+      } catch {
+        throw errors.validation(`${def.label} 需为完整网址，例如 https://portal.example.com`);
+      }
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+        throw errors.validation(`${def.label} 需为不带路径的网址，例如 https://portal.example.com`);
+      }
+      return `${parsed.protocol}//${parsed.host}`;
+    }
     default: {
       const value = String(rawValue ?? '').trim();
       if (value.length > 4096) throw errors.validation(`${def.label}过长`);

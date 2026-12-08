@@ -10,6 +10,7 @@ export function buildSettingDefs(config) {
   const epay = payment.epay;
   return [
     def('portal.name', '门户', '门户名称', 'string', '用户中心'),
+    def('portal.publicUrl', '门户', '门户域名（对外地址）', 'url', ''),
     def('portal.registrationEnabled', '门户', '开放注册', 'bool', 'true'),
     def('portal.currency', '门户', '货币代码', 'string', 'CNY'),
     def('portal.manualPayInstructions', '门户', '人工转账说明', 'text', '请完成转账后联系管理员确认订单。'),

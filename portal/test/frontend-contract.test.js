@@ -128,6 +128,80 @@ describe('前端模块与核心 API 契约一致', () => {
       assert.doesNotMatch(source, /<\/?[A-Z][a-zA-Z]*\s*\/?>/, `${path.basename(file)} 疑似包含 JSX`);
     }
   });
+
+  it('用户管理操作使用自研玻璃下拉菜单（零依赖）', () => {
+    const users = read('assets/js/admin/users.js');
+    const menu = read('assets/js/core/glass-menu.js');
+    const css = read('assets/css/admin.css');
+    assert.match(users, /from '\.\.\/core\/glass-menu\.js'/, '用户管理应引入 glass-menu 组件');
+    assert.match(users, /attachGlassMenu\(/, '操作列应绑定玻璃下拉菜单');
+    assert.match(menu, /aria-haspopup/, '菜单触发器需要 ARIA 属性');
+    assert.match(menu, /setAttribute\('role', 'menu'\)/, '菜单需要 menu 角色');
+    assert.match(menu, /ArrowDown/, '菜单应支持方向键');
+    assert.ok(css.includes('.gdm-panel') && css.includes('.gdm-trigger'), '缺少玻璃菜单样式');
+    assert.ok(!css.includes('.a-row-actions'), '旧的行内操作样式应已移除');
+  });
+
+  it('充值按钮接入 sweep 波纹转场', () => {
+    const recharge = read('assets/js/pages/recharge.js');
+    const sweep = read('assets/js/core/sweep.js');
+    const css = read('assets/css/portal.css');
+    assert.match(recharge, /from '\.\.\/core\/sweep\.js'/, '充值页应引入 sweep 转场');
+    assert.match(recharge, /sweepPage\(\{/, '充值提交应调用 sweepPage');
+    assert.match(sweep, /prefersReducedMotion/, '转场需要尊重减少动态效果');
+    assert.match(sweep, /SWEEP_GREEN/, '转场需要默认绿色波纹');
+    assert.match(css, /\.sweep-overlay/, '缺少 sweep 波纹样式');
+    assert.match(css, /is-sweep-success/, '缺少充值成功按钮样式');
+  });
+
+  it('设置开关使用玻璃 Switch（原生 checkbox 渐进增强）', () => {
+    const settings = read('assets/js/admin/settings.js');
+    const switcher = read('assets/js/core/glass-switch.js');
+    const css = read('assets/css/admin.css');
+    assert.match(settings, /from '\.\.\/core\/glass-switch\.js'/, '设置页应引入玻璃 Switch');
+    assert.match(settings, /initGlassSwitches\(/, '设置页应初始化玻璃 Switch');
+    assert.match(switcher, /role', 'switch'/, 'Switch 需要 role=switch');
+    assert.match(switcher, /aria-checked/, 'Switch 需要同步 aria-checked');
+    assert.match(switcher, /pointerdown/, 'Switch 应支持拖动');
+    assert.match(css, /\.a-switch-track::after/, '缺少玻璃滑块样式');
+    assert.match(css, /is-dragging/, '缺少拖动放大透镜样式');
+  });
+
+  it('充值后余额使用数字滚动动画', () => {
+    const flow = read('assets/js/core/money-flow.js');
+    const dashboard = read('assets/js/pages/dashboard.js');
+    const recharge = read('assets/js/pages/recharge.js');
+    const css = read('assets/css/portal.css');
+    assert.match(dashboard, /from '\.\.\/core\/money-flow\.js'/, '仪表盘应引入余额动画');
+    assert.match(dashboard, /animateBalances\(/, '仪表盘余额应播放动画');
+    assert.match(recharge, /animateBalances\(/, '充值页余额应播放动画');
+    assert.match(flow, /requestAnimationFrame/, '余额动画需要逐帧更新数字');
+    assert.match(flow, /reducedMotion/, '余额动画需要尊重减少动态效果');
+    assert.match(css, /money-roll/, '缺少余额滚动动画样式');
+  });
+
+  it('操作按钮使用玻璃按钮样式', () => {
+    const base = read('assets/css/base.css');
+    for (const token of ['.btn::before', '.btn-primary', '.btn-accent', '.btn-secondary', '.btn-icon']) {
+      assert.ok(base.includes(token), `缺少玻璃按钮样式 ${token}`);
+    }
+    assert.match(base, /\.btn \{[^}]*backdrop-filter/s, '玻璃按钮需要背景模糊');
+    assert.match(base, /html\[data-theme="dark"\] \.btn/, '玻璃按钮需要深色主题适配');
+    assert.match(base, /\.auth-eye \{[^}]*backdrop-filter/s, '密码眼睛按钮也应使用玻璃样式');
+  });
+
+  it('登录 / 注册页使用 Liquid Glass 卡片与指针高光', () => {
+    const main = read('assets/js/main.js');
+    const liquid = read('assets/js/core/liquid-auth.js');
+    const base = read('assets/css/base.css');
+    assert.match(main, /from '\.\/core\/liquid-auth\.js'/, 'main.js 应引入 Liquid Glass 交互');
+    assert.match(main, /initLiquidAuth\(main, ctx\)/, '认证页应初始化 Liquid Glass');
+    assert.match(liquid, /pointermove/, '玻璃卡片需要跟随指针');
+    assert.match(liquid, /--glass-tilt/, '玻璃卡片需要轻微 3D 倾斜');
+    assert.match(base, /auth-aurora-a/, '缺少背景极光动画');
+    assert.match(base, /auth-card-in/, '缺少卡片入场动画');
+    assert.match(base, /--glass-x/, '缺少镜面高光变量');
+  });
 });
 
 describe('视觉规范 v3（卡片定价页风格）', () => {

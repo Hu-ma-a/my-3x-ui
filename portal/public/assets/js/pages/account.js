@@ -1,4 +1,5 @@
 import { AUTH_ICONS, bindPasswordToggle } from '../core/auth-ui.js';
+import { animateBalances } from '../core/money-flow.js';
 
 export const meta = { title: '账号设置', auth: true, admin: false };
 
@@ -25,6 +26,7 @@ export async function render(root, ctx) {
 
   root.innerHTML = pageHtml(me);
   bindEvents();
+  animateBalances(root.querySelectorAll('.p-balance-text'), me.balanceCents || 0, ctx);
 
   function pageHtml(user) {
     const statusBadge = user.status === 'disabled'

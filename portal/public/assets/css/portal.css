@@ -673,3 +673,139 @@ html[data-theme='dark'] .p-recharge-note {
     flex: 1 1 auto;
   }
 }
+
+/* ============ 充值成功：sweep 波纹转场 ============ */
+#app {
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), filter .45s ease;
+}
+
+#app.is-sweep-waiting {
+  transform: translateY(2px) scale(.994);
+  filter: blur(.4px);
+}
+
+#app.is-sweep-wave {
+  transform: translateY(6px) scale(.985);
+  filter: blur(1.6px);
+}
+
+#p-recharge-submit.is-sweep-success {
+  background: #2fd158 !important;
+  border-color: transparent !important;
+  color: #06250f !important;
+  box-shadow: 0 12px 34px rgba(47, 209, 88, .38);
+}
+
+.sweep-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity .34s ease;
+}
+
+.sweep-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform-origin: var(--sweep-x, 50%) var(--sweep-y, 50%);
+  transform: scale(.015);
+  background: radial-gradient(
+    circle at var(--sweep-x, 50%) var(--sweep-y, 50%),
+    var(--sweep-c4, #e4f5dc) 0 12%,
+    var(--sweep-c3, #86d44a) 24%,
+    var(--sweep-c2, #3fae2a) 38%,
+    var(--sweep-c1, #0d4d1e) 54%,
+    transparent 68%
+  );
+  transition: transform .86s cubic-bezier(.22, 1, .36, 1);
+}
+
+.sweep-overlay.is-running::before {
+  transform: scale(2.6);
+}
+
+.sweep-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .3) 48%, transparent 60%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.sweep-overlay.is-running::after {
+  animation: sweep-shine .9s ease forwards;
+}
+
+.sweep-overlay.is-leaving {
+  opacity: 0;
+}
+
+@keyframes sweep-shine {
+  0% {
+    opacity: .55;
+    transform: translateX(-26%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app,
+  #app.is-sweep-waiting,
+  #app.is-sweep-wave,
+  .sweep-overlay,
+  .sweep-overlay::before {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ============ 余额刷新：数字滚动 ============ */
+.money-flow,
+.p-balance-value,
+.p-balance-text {
+  font-variant-numeric: tabular-nums;
+}
+
+.money-flowing {
+  display: inline-block;
+  animation: money-roll .75s cubic-bezier(.22, 1, .36, 1);
+  transition: color .25s ease;
+}
+
+.money-flowing.is-up {
+  color: var(--success);
+}
+
+.money-flowing.is-down {
+  color: var(--warning);
+}
+
+@keyframes money-roll {
+  0% {
+    opacity: .35;
+    transform: translateY(5px);
+    filter: blur(2.5px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .money-flowing {
+    animation: none;
+  }
+}

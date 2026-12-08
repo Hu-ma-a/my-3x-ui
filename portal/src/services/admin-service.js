@@ -343,12 +343,23 @@ export class AdminService {
     }
   }
 
-  settingsList() {
-    return this.settings.adminList();
+  settingsFor(actorId) {
+    const items = this.settings.adminList();
+    if (this.isSuperAdmin(actorId)) return items;
+    return items.filter((item) => item.key !== 'portal.publicUrl');
   }
 
-  updateSettings(patch) {
+  settingsList(actorId) {
+    return this.settingsFor(actorId);
+  }
+
+  updateSettings(actorId, patch) {
+    if (patch && typeof patch === 'object' && Object.prototype.hasOwnProperty.call(patch, 'portal.publicUrl')) {
+      if (!this.isSuperAdmin(actorId)) {
+        throw errors.forbidden('只有最高权限管理员可以修改门户域名');
+      }
+    }
     this.settings.updateMany(patch);
-    return this.settings.adminList();
+    return this.settingsFor(actorId);
   }
 }

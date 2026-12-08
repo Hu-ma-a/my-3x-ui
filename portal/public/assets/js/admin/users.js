@@ -1,5 +1,7 @@
 export const meta = { title: '用户管理', auth: true, admin: true };
 
+import { attachGlassMenu, closeActiveMenu, GLASS_MENU_ICONS } from '../core/glass-menu.js';
+
 /** 处理 401/403：跳登录或提示无权限。 */
 function handleAuthError(ctx, err) {
   if (!err) return false;
@@ -69,18 +71,6 @@ export async function render(root, ctx) {
   const metaBox = wrap.querySelector('#a-users-meta');
   const pagerBox = wrap.querySelector('#a-users-pager');
 
-  function setBusy(btn, text) {
-    if (!btn) return;
-    if (text) {
-      btn.dataset.label = btn.textContent;
-      btn.textContent = text;
-      btn.disabled = true;
-    } else {
-      if (btn.dataset.label) btn.textContent = btn.dataset.label;
-      btn.disabled = false;
-    }
-  }
-
   function errorHtml(err) {
     const msg = err && err.message ? err.message : '加载失败，请稍后重试';
     return `<div class="alert alert-danger">
@@ -105,21 +95,9 @@ export async function render(root, ctx) {
     const statusCell = isAdmin
       ? '<span class="badge badge-info">管理员</span>'
       : `<span class="a-status-tip" title="${esc(user.lastLoginAt ? `上次登录：${dateTime(user.lastLoginAt)}（${ui.relative(user.lastLoginAt)}）` : '从未登录')}">${ui.badge(user.status)}</span>`;
-    const actions = isAdmin
-      ? `<div class="a-row-actions"><div class="a-actions-group">
-           <a class="a-action" href="#/admin/admins">管理员管理</a>
-         </div></div>`
-      : `<div class="a-row-actions">
-          <div class="a-actions-group" aria-label="常规操作">
-            <button type="button" class="a-action" data-act="adjust-balance" data-id="${esc(user.id)}">调整余额</button>
-            <button type="button" class="a-action" data-act="reset-password" data-id="${esc(user.id)}" data-username="${esc(user.username)}">重置密码</button>
-          </div>
-          <div class="a-actions-group a-actions-risk" aria-label="风险操作">
-            <button type="button" class="a-action ${active ? 'a-action-warn' : 'a-action-success'}"
-              data-act="toggle-status" data-id="${esc(user.id)}" data-status="${esc(user.status)}" data-username="${esc(user.username)}">${active ? '封禁' : '解封'}</button>
-            <button type="button" class="a-action a-action-danger" data-act="delete-user" data-id="${esc(user.id)}" data-username="${esc(user.username)}">删除</button>
-          </div>
-        </div>`;
+    const actions = `<button type="button" class="gdm-trigger" data-menu-trigger data-id="${esc(user.id)}" aria-label="用户操作">
+        操作${GLASS_MENU_ICONS.chevron}
+      </button>`;
     return `<tr>
       <td class="mono">${esc(user.id)}</td>
       <td class="mono">${esc(user.uid || '—')}${user.inviteCode ? `<div class="a-cell-sub">邀请码 ${esc(user.inviteCode)}</div>` : ''}</td>
@@ -139,12 +117,36 @@ export async function render(root, ctx) {
     </tr>`;
   }
 
-  function findUser(btn) {
-    const id = btn.getAttribute('data-id');
-    return items.find((user) => String(user.id) === String(id)) || null;
+  function menuItemsFor(user) {
+    if (user.role === 'admin') {
+      return [{ label: '管理员管理', icon: GLASS_MENU_ICONS.shield, onSelect: () => ctx.navigate('/admin/admins') }];
+    }
+    return [
+      { label: '调整余额', icon: GLASS_MENU_ICONS.wallet, onSelect: () => openBalanceModal(user) },
+      { label: '重置密码', icon: GLASS_MENU_ICONS.key, onSelect: () => openPasswordModal(user) },
+      { type: 'separator' },
+      user.status === 'active'
+        ? { label: '封禁用户', icon: GLASS_MENU_ICONS.lock, tone: 'warning', onSelect: () => toggleStatus(user) }
+        : {
+            label: user.status === 'banned' ? '解除封禁' : '启用账号',
+            icon: GLASS_MENU_ICONS.unlock,
+            tone: 'success',
+            onSelect: () => toggleStatus(user),
+          },
+      { label: '删除用户', icon: GLASS_MENU_ICONS.trash, danger: true, onSelect: () => deleteUser(user) },
+    ];
+  }
+
+  function bindRowMenus() {
+    tableBox.querySelectorAll('[data-menu-trigger]').forEach((trigger) => {
+      const user = items.find((item) => String(item.id) === String(trigger.getAttribute('data-id')));
+      if (!user) return;
+      attachGlassMenu(trigger, () => menuItemsFor(user));
+    });
   }
 
   async function load() {
+    closeActiveMenu({ restoreFocus: false });
     tableBox.innerHTML = `<div class="loading-block">${ui.spinner()}<span>正在加载用户…</span></div>`;
     metaBox.textContent = '';
     pagerBox.innerHTML = '';
@@ -180,6 +182,7 @@ export async function render(root, ctx) {
         </table>
       </div>`;
       renderPager(total);
+      bindRowMenus();
     } catch (err) {
       if (handleAuthError(ctx, err)) return;
       items = [];
@@ -252,29 +255,25 @@ export async function render(root, ctx) {
     return { close };
   }
 
-  async function toggleStatus(btn) {
-    const id = btn.getAttribute('data-id');
-    const username = btn.getAttribute('data-username') || '';
-    const active = btn.getAttribute('data-status') === 'active';
+  async function toggleStatus(user) {
+    const active = user.status === 'active';
     const next = active ? 'banned' : 'active';
     if (active) {
       const ok = await ctx.ui.confirm({
         title: '封禁用户',
-        content: `确定封禁用户「${username}」吗？封禁后该用户会被立即踢下线且无法登录，已购买套餐与订阅不受影响，可随时解封。`,
+        content: `确定封禁用户「${user.username}」吗？封禁后该用户会被立即踢下线且无法登录，已购买套餐与订阅不受影响，可随时解封。`,
         okText: '封禁',
         danger: true,
       });
       if (!ok) return;
     }
-    setBusy(btn, '处理中…');
     try {
-      await ctx.api.admin.setUserStatus(id, next);
+      await ctx.api.admin.setUserStatus(user.id, next);
       ctx.toast(active ? '用户已封禁' : '用户已解封', 'success');
       await load();
     } catch (err) {
       if (handleAuthError(ctx, err)) return;
       ctx.toast(err && err.message ? err.message : '操作失败', 'error');
-      setBusy(btn, null);
     }
   }
 
@@ -389,9 +388,7 @@ export async function render(root, ctx) {
     load();
   }
 
-  async function deleteUser(btn) {
-    const user = findUser(btn);
-    if (!user) return;
+  async function deleteUser(user) {
     const ok = await ctx.ui.confirm({
       title: '删除用户',
       content: `确定永久删除用户「${user.username}」吗？其订单、会话和余额记录会一并删除且不可恢复。面板里已开通的客户端不会自动删除，需要的话请手动删除。`,
@@ -399,8 +396,6 @@ export async function render(root, ctx) {
       danger: true,
     });
     if (!ok) return;
-    btn.disabled = true;
-    btn.textContent = '删除中…';
     try {
       await ctx.api.admin.deleteUser(user.id);
       ctx.toast(`已删除用户「${user.username}」`, 'success');
@@ -408,8 +403,6 @@ export async function render(root, ctx) {
     } catch (err) {
       if (handleAuthError(ctx, err)) return;
       ctx.toast(err && err.message ? err.message : '删除失败，请稍后重试', 'error');
-      btn.disabled = false;
-      btn.textContent = '删除';
     }
   }
 
@@ -430,16 +423,6 @@ export async function render(root, ctx) {
     else if (act === 'reset-filter') resetFilter();
     else if (act === 'reload') load();
     else if (act === 'create-user') openCreateUserModal();
-    else if (act === 'toggle-status') toggleStatus(btn);
-    else if (act === 'adjust-balance') {
-      const user = findUser(btn);
-      if (user) openBalanceModal(user);
-    } else if (act === 'reset-password') {
-      const user = findUser(btn);
-      if (user) openPasswordModal(user);
-    } else if (act === 'delete-user') {
-      deleteUser(btn);
-    }
   });
 
   wrap.addEventListener('submit', (e) => {
@@ -459,6 +442,8 @@ export async function render(root, ctx) {
     const form = sel.closest('form[data-role="filter"]');
     if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
   });
+
+  ctx.onCleanup(() => closeActiveMenu({ restoreFocus: false }));
 
   load();
 }

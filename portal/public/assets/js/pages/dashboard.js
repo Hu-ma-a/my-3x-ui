@@ -1,5 +1,7 @@
 export const meta = { title: '我的账号', auth: true, admin: false };
 
+import { animateBalances } from '../core/money-flow.js';
+
 export async function render(root, ctx) {
   const state = { status: null, error: '' };
   let subscriptionUrl = '';
@@ -295,6 +297,12 @@ export async function render(root, ctx) {
         ${hasPlan ? subscriptionCardHtml : ''}
         ${ordersCardHtml}
       </div>`;
+
+    animateBalances(
+      root.querySelectorAll('.p-balance-value, .p-balance-text'),
+      user.balanceCents || 0,
+      ctx,
+    );
   }
 
   function orderItemHtml(order) {

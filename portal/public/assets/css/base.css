@@ -2121,3 +2121,533 @@ html[data-theme='dark'] .auth-card {
     padding: 26px 20px 22px;
   }
 }
+
+/* ============ 玻璃按钮（保存 / 返回 / 下一步 / 注册 / 图标按钮） ============ */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .62);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42));
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  backdrop-filter: blur(16px) saturate(155%);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .8),
+    inset 0 -1px 0 rgba(16, 24, 40, .04);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .2s ease, border-color .2s ease,
+    box-shadow .2s ease, color .2s ease, opacity .2s ease;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 42%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0));
+  opacity: .7;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, .75);
+  box-shadow: 0 10px 24px rgba(16, 24, 40, .13), inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 0 rgba(16, 24, 40, .05);
+}
+
+.btn:active {
+  transform: translateY(0) scale(.97);
+  box-shadow: 0 2px 6px rgba(16, 24, 40, .1), inset 0 1px 2px rgba(16, 24, 40, .12);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 10px 24px rgba(16, 24, 40, .13), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+.btn-primary {
+  border-color: color-mix(in srgb, var(--ink) 55%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 76%, #fff), var(--ink));
+  color: var(--surface);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 66%, #fff),
+    color-mix(in srgb, var(--ink) 90%, #000));
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ink) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.btn-accent {
+  border-color: color-mix(in srgb, var(--accent) 58%, white);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 68%, white), var(--accent));
+  color: #fff;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 58%, white),
+    color-mix(in srgb, var(--accent) 92%, #000));
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 36%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.btn-secondary {
+  border-color: rgba(255, 255, 255, .68);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .46));
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  border-color: rgba(255, 255, 255, .85);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(255, 255, 255, .5);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .3));
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+.btn-ghost::before {
+  display: none;
+}
+
+.btn-danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, white);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 68%, white), var(--danger));
+  color: #fff;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--danger) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 58%, white),
+    color-mix(in srgb, var(--danger) 92%, #000));
+}
+
+.btn-danger-ghost {
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5),
+    color-mix(in srgb, var(--danger-soft) 55%, transparent));
+  color: var(--danger);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .06), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+.btn-icon {
+  border-color: rgba(255, 255, 255, .62);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42));
+  color: var(--muted);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.btn-icon:hover {
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .55));
+}
+
+.btn svg {
+  flex: none;
+}
+
+html[data-theme="dark"] .btn {
+  border-color: rgba(255, 255, 255, .16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -1px 0 rgba(0, 0, 0, .2);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .btn::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0));
+}
+
+html[data-theme="dark"] .btn-primary {
+  border-color: rgba(255, 255, 255, .5);
+  background: linear-gradient(180deg, #f6f8fc, #dde3ee);
+  color: #10131a;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+html[data-theme="dark"] .btn-primary:hover {
+  background: linear-gradient(180deg, #ffffff, #e8edf6);
+}
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .btn-icon {
+  border-color: rgba(255, 255, 255, .18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04));
+  color: var(--ink-2);
+}
+
+html[data-theme="dark"] .btn-secondary:hover,
+html[data-theme="dark"] .btn-icon:hover {
+  border-color: rgba(255, 255, 255, .28);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .btn-ghost:hover {
+  border-color: rgba(255, 255, 255, .14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03));
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .btn-danger-ghost {
+  border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06),
+    color-mix(in srgb, var(--danger) 14%, transparent));
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover,
+  .btn:active {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 登录/注册页的图标按钮与主按钮也使用玻璃质感 */
+.auth-eye {
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .34));
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.auth-eye:hover {
+  color: var(--ink);
+  transform: scale(1.05);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .5));
+}
+
+.auth-captcha-refresh {
+  border-color: rgba(255, 255, 255, .62);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42));
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.auth-captcha-refresh:hover {
+  border-color: rgba(255, 255, 255, .85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .55));
+}
+
+.auth-card .btn-lg {
+  border-radius: 999px;
+}
+
+html[data-theme="dark"] .auth-eye,
+html[data-theme="dark"] .auth-captcha-refresh {
+  border-color: rgba(255, 255, 255, .16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-eye:hover {
+    transform: none;
+  }
+}
+
+/* ============ 登录 / 注册：Liquid Glass 2.0 ============ */
+body.is-auth {
+  isolation: isolate;
+  overflow-x: hidden;
+}
+
+body.is-auth::before,
+body.is-auth::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(64px);
+  opacity: .7;
+  will-change: transform;
+}
+
+body.is-auth::before {
+  top: -18vmax;
+  left: -16vmax;
+  width: 60vmax;
+  height: 60vmax;
+  background:
+    radial-gradient(circle at 36% 34%, rgba(150, 120, 255, .85), transparent 62%),
+    radial-gradient(circle at 68% 62%, rgba(255, 150, 220, .55), transparent 64%);
+  animation: auth-aurora-a 24s ease-in-out infinite alternate;
+}
+
+body.is-auth::after {
+  right: -18vmax;
+  bottom: -20vmax;
+  width: 54vmax;
+  height: 54vmax;
+  background:
+    radial-gradient(circle at 48% 42%, rgba(120, 200, 255, .7), transparent 62%),
+    radial-gradient(circle at 28% 72%, rgba(255, 190, 140, .5), transparent 66%);
+  animation: auth-aurora-b 28s ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"] body.is-auth::before {
+  opacity: .38;
+  background:
+    radial-gradient(circle at 36% 34%, rgba(96, 72, 220, .8), transparent 62%),
+    radial-gradient(circle at 68% 62%, rgba(150, 40, 130, .5), transparent 64%);
+}
+
+html[data-theme="dark"] body.is-auth::after {
+  opacity: .3;
+  background:
+    radial-gradient(circle at 48% 42%, rgba(40, 110, 190, .65), transparent 62%),
+    radial-gradient(circle at 28% 72%, rgba(120, 70, 40, .42), transparent 66%);
+}
+
+.auth-card {
+  border: 1px solid rgba(255, 255, 255, .72);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .34) 54%, rgba(255, 255, 255, .52));
+  box-shadow:
+    0 46px 110px rgba(84, 66, 170, .25),
+    0 8px 28px rgba(16, 24, 40, .07),
+    inset 0 1px 0 rgba(255, 255, 255, .92),
+    inset 0 0 0 1px rgba(255, 255, 255, .26),
+    inset 0 -24px 56px rgba(126, 104, 226, .08);
+  -webkit-backdrop-filter: blur(38px) saturate(180%);
+  backdrop-filter: blur(38px) saturate(180%);
+  transform: perspective(1200px) rotateX(var(--glass-tilt-x, 0deg)) rotateY(var(--glass-tilt-y, 0deg));
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), box-shadow .45s ease, border-color .45s ease;
+  animation: auth-card-in .8s cubic-bezier(.22, 1, .36, 1);
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    620px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+    rgba(255, 255, 255, .6),
+    rgba(255, 255, 255, .12) 34%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+
+.auth-card.is-pointer::before {
+  opacity: .92;
+}
+
+.auth-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .auth-card {
+  border-color: rgba(255, 255, 255, .16);
+  background: linear-gradient(145deg, rgba(38, 43, 58, .72), rgba(26, 30, 42, .55) 56%, rgba(34, 38, 52, .66));
+  box-shadow:
+    0 46px 110px rgba(0, 0, 0, .55),
+    0 8px 28px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+html[data-theme="dark"] .auth-card::before {
+  background: radial-gradient(
+    620px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+    rgba(255, 255, 255, .16),
+    rgba(255, 255, 255, .04) 34%,
+    transparent 62%
+  );
+}
+
+.auth-card form > * {
+  animation: auth-item-in .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.auth-card form > *:nth-child(1) { animation-delay: .06s; }
+.auth-card form > *:nth-child(2) { animation-delay: .1s; }
+.auth-card form > *:nth-child(3) { animation-delay: .14s; }
+.auth-card form > *:nth-child(4) { animation-delay: .18s; }
+.auth-card form > *:nth-child(5) { animation-delay: .22s; }
+.auth-card form > *:nth-child(6) { animation-delay: .26s; }
+.auth-card form > *:nth-child(7) { animation-delay: .3s; }
+.auth-card form > *:nth-child(8) { animation-delay: .34s; }
+
+.auth-input .input {
+  border: 1px solid rgba(255, 255, 255, .72);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 2px rgba(16, 24, 40, .06),
+    0 1px 2px rgba(16, 24, 40, .05);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: transform .22s ease, box-shadow .24s ease, border-color .22s ease, background .22s ease;
+}
+
+.auth-input .input:hover {
+  border-color: rgba(255, 255, 255, .92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .36));
+}
+
+.auth-input .input:focus {
+  transform: translateY(-1px);
+  border-color: rgba(107, 124, 255, .85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .56));
+  box-shadow:
+    0 0 0 4px rgba(107, 124, 255, .16),
+    0 12px 28px rgba(107, 124, 255, .18),
+    inset 0 1px 0 #fff;
+}
+
+.auth-field .field-label {
+  transition: color .2s ease, transform .2s ease;
+}
+
+.auth-input:focus-within + .error-text,
+.auth-field:focus-within .field-label {
+  color: var(--accent);
+}
+
+.auth-captcha-question {
+  border: 1px solid rgba(255, 255, 255, .7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .24));
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 2px rgba(16, 24, 40, .05);
+}
+
+.auth-submit {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 62%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-submit:hover::after {
+  opacity: 1;
+  animation: auth-sheen .95s ease;
+}
+
+html[data-theme="dark"] .auth-input .input {
+  border-color: rgba(255, 255, 255, .16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 0 -1px 2px rgba(0, 0, 0, .3);
+}
+
+html[data-theme="dark"] .auth-input .input:hover {
+  border-color: rgba(255, 255, 255, .26);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05));
+}
+
+html[data-theme="dark"] .auth-input .input:focus {
+  border-color: rgba(130, 146, 255, .8);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06));
+  box-shadow:
+    0 0 0 4px rgba(120, 136, 255, .18),
+    0 12px 28px rgba(0, 0, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+html[data-theme="dark"] .auth-captcha-question {
+  border-color: rgba(255, 255, 255, .14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+}
+
+@keyframes auth-aurora-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(7vmax, 5vmax, 0) scale(1.14); }
+}
+
+@keyframes auth-aurora-b {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(-6vmax, -4vmax, 0) scale(.94); }
+}
+
+@keyframes auth-card-in {
+  0% { opacity: 0; transform: translateY(22px) scale(.955); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes auth-item-in {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes auth-sheen {
+  0% { left: -130%; }
+  100% { left: 140%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-auth::before,
+  body.is-auth::after,
+  .auth-card,
+  .auth-card form > *,
+  .auth-submit:hover::after {
+    animation: none;
+  }
+
+  .auth-card,
+  .auth-input .input {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  body.is-auth::before {
+    filter: blur(48px);
+    opacity: .55;
+  }
+
+  body.is-auth::after {
+    display: none;
+  }
+
+  .auth-card {
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+  }
+}

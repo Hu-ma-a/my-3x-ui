@@ -199,6 +199,17 @@ describe('管理后台', () => {
     const before = expectOk(await admin.get('/api/admin/settings'));
     assert.ok(before.items.some((item) => item.key === 'portal.name'));
 
+    const withDomain = expectOk(
+      await admin.put('/api/admin/settings', { 'portal.publicUrl': 'https://portal.example.com/' }),
+    );
+    assert.equal(withDomain.items.find((item) => item.key === 'portal.publicUrl').value, 'https://portal.example.com');
+    expectError(
+      await admin.put('/api/admin/settings', { 'portal.publicUrl': 'not-a-url' }),
+      'validation_error',
+      '非法域名',
+    );
+    expectOk(await admin.put('/api/admin/settings', { 'portal.publicUrl': '' }));
+
     const updated = expectOk(
       await admin.put('/api/admin/settings', { 'portal.name': '我的云用户中心', 'portal.currency': 'USD', 'xui.apiToken': 'super-secret-token' }),
     );
@@ -423,6 +434,16 @@ describe('管理后台', () => {
       await limited.post(`/api/admin/admins/${created.id}/password`, { newPassword: 'newpassword123' }),
       'forbidden',
       '不能修改其他管理员',
+    );
+    expectError(
+      await limited.put('/api/admin/settings', { 'portal.publicUrl': 'https://evil.example.com' }),
+      'forbidden',
+      '普通管理员不能修改门户域名',
+    );
+    const limitedSettings = expectOk(await limited.get('/api/admin/settings'));
+    assert.ok(
+      !limitedSettings.items.some((item) => item.key === 'portal.publicUrl'),
+      '普通管理员不应看到门户域名配置',
     );
 
     expectError(await admin.post(`/api/admin/admins/${adminId}/status`, { status: 'disabled' }), 'validation_error', '最高权限不可禁用');

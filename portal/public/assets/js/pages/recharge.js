@@ -1,5 +1,8 @@
 export const meta = { title: '在线充值', auth: true, admin: false };
 
+import { sweepPage, SWEEP_GREEN } from '../core/sweep.js';
+import { animateBalances } from '../core/money-flow.js';
+
 const QUICK_AMOUNTS = [1000, 3000, 5000, 10000, 20000, 50000];
 const DEFAULT_AMOUNT = 10000;
 
@@ -18,6 +21,11 @@ export async function render(root, ctx) {
 
   root.innerHTML = pageHtml();
   bindEvents();
+  animateBalances(
+    root.querySelectorAll('#p-redeem-balance-value, #p-recharge-note-value'),
+    me.balanceCents || 0,
+    ctx,
+  );
 
   function providerSubtitle(item) {
     if (item.kind === 'redirect') return '跳转到第三方支付页面完成付款';
@@ -84,7 +92,7 @@ export async function render(root, ctx) {
           <section class="card p-redeem-card">
             <div class="card-head">
               <h2 class="card-title">使用充值码</h2>
-              <span class="badge badge-muted" id="p-redeem-balance">当前余额 ${ctx.ui.money(me.balanceCents || 0)}</span>
+              <span class="badge badge-muted" id="p-redeem-balance">当前余额 <span class="money-flow" id="p-redeem-balance-value">${ctx.ui.money(me.balanceCents || 0)}</span></span>
             </div>
             <div class="card-body">
               <div class="field">
@@ -101,7 +109,7 @@ export async function render(root, ctx) {
           <section class="card p-recharge-note">
             <div class="card-head">
               <h2 class="card-title">余额说明</h2>
-              <span class="badge badge-muted">当前余额 ${ctx.ui.money(me.balanceCents || 0)}</span>
+              <span class="badge badge-muted" id="p-recharge-note-balance">当前余额 <span class="money-flow" id="p-recharge-note-value">${ctx.ui.money(me.balanceCents || 0)}</span></span>
             </div>
             <div class="card-body">
               <ul class="check-list p-tip-list">
@@ -260,9 +268,15 @@ export async function render(root, ctx) {
       }
       setBusy(true);
       try {
-        const result = await ctx.api.recharge({ amountCents: state.amountCents, provider: state.provider });
-        setBusy(false);
-        await handlePayment(result);
+        await sweepPage({
+          trigger: submit,
+          colors: SWEEP_GREEN,
+          work: ctx.api.recharge({ amountCents: state.amountCents, provider: state.provider }),
+          change: async (result) => {
+            setBusy(false);
+            await handlePayment(result);
+          },
+        });
       } catch (err) {
         setBusy(false);
         handleError(err);
@@ -305,8 +319,6 @@ export async function render(root, ctx) {
     const redeemInput = root.querySelector('#p-redeem-code');
     const redeemBtn = root.querySelector('#p-redeem-submit');
     const redeemError = root.querySelector('#p-redeem-error');
-    const redeemBalance = root.querySelector('#p-redeem-balance');
-
     async function onRedeem() {
       const code = redeemInput.value.trim();
       redeemError.textContent = '';
@@ -321,7 +333,11 @@ export async function render(root, ctx) {
         const result = await ctx.api.redeemKey(code);
         ctx.toast(`充值成功：${ctx.ui.money(result.amountCents)} 已到账`, 'success');
         redeemInput.value = '';
-        if (redeemBalance) redeemBalance.textContent = `当前余额 ${ctx.ui.money(result.balanceCents)}`;
+        animateBalances(
+          root.querySelectorAll('#p-redeem-balance-value, #p-recharge-note-value'),
+          result.balanceCents,
+          ctx,
+        );
         try {
           await ctx.refreshMe();
         } catch {

@@ -2,6 +2,7 @@ import { api, ApiError } from './core/api.js';
 import { store } from './core/store.js';
 import { ui } from './core/ui.js';
 import { createRouter, navigate, parseLocation } from './core/router.js';
+import { initLiquidAuth } from './core/liquid-auth.js';
 
 const ROUTES = [
   { path: '/login', load: () => import('./pages/login.js') },
@@ -300,9 +301,10 @@ async function handleRoute({ matched, location }) {
     return;
   }
 
+  if (isAuthPage) initLiquidAuth(main, ctx);
+
   if (meta.auth) {
-    api
-      .me()
+    api      .me()
       .then((data) => store.setStatus(data))
       .catch(() => {});
   }
