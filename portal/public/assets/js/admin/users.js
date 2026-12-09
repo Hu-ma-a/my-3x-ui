@@ -1,6 +1,6 @@
 export const meta = { title: '用户管理', auth: true, admin: true };
 
-import { attachGlassMenu, closeActiveMenu, GLASS_MENU_ICONS } from '../core/glass-menu.js';
+import { loadGlassIsland, mountGlassUserMenus, unmountGlassUserMenus } from '../core/glass-island.js';
 
 /** 处理 401/403：跳登录或提示无权限。 */
 function handleAuthError(ctx, err) {
@@ -95,9 +95,12 @@ export async function render(root, ctx) {
     const statusCell = isAdmin
       ? '<span class="badge badge-info">管理员</span>'
       : `<span class="a-status-tip" title="${esc(user.lastLoginAt ? `上次登录：${dateTime(user.lastLoginAt)}（${ui.relative(user.lastLoginAt)}）` : '从未登录')}">${ui.badge(user.status)}</span>`;
-    const actions = `<button type="button" class="gdm-trigger" data-menu-trigger data-id="${esc(user.id)}" aria-label="用户操作">
-        操作${GLASS_MENU_ICONS.chevron}
-      </button>`;
+    const actions = `<span class="glass-user-menu" data-glass-user-menu
+      data-user-id="${esc(user.id)}"
+      data-username="${esc(user.username)}"
+      data-status="${esc(user.status)}"
+      data-role="${esc(user.role)}"
+    ></span>`;
     return `<tr>
       <td class="mono">${esc(user.id)}</td>
       <td class="mono">${esc(user.uid || '—')}${user.inviteCode ? `<div class="a-cell-sub">邀请码 ${esc(user.inviteCode)}</div>` : ''}</td>
@@ -117,36 +120,27 @@ export async function render(root, ctx) {
     </tr>`;
   }
 
-  function menuItemsFor(user) {
-    if (user.role === 'admin') {
-      return [{ label: '管理员管理', icon: GLASS_MENU_ICONS.shield, onSelect: () => ctx.navigate('/admin/admins') }];
-    }
-    return [
-      { label: '调整余额', icon: GLASS_MENU_ICONS.wallet, onSelect: () => openBalanceModal(user) },
-      { label: '重置密码', icon: GLASS_MENU_ICONS.key, onSelect: () => openPasswordModal(user) },
-      { type: 'separator' },
-      user.status === 'active'
-        ? { label: '封禁用户', icon: GLASS_MENU_ICONS.lock, tone: 'warning', onSelect: () => toggleStatus(user) }
-        : {
-            label: user.status === 'banned' ? '解除封禁' : '启用账号',
-            icon: GLASS_MENU_ICONS.unlock,
-            tone: 'success',
-            onSelect: () => toggleStatus(user),
-          },
-      { label: '删除用户', icon: GLASS_MENU_ICONS.trash, danger: true, onSelect: () => deleteUser(user) },
-    ];
+  function syncGlassMenus() {
+    loadGlassIsland()
+      .then(() => mountGlassUserMenus())
+      .catch((err) => console.warn('玻璃菜单加载失败', err));
   }
 
-  function bindRowMenus() {
-    tableBox.querySelectorAll('[data-menu-trigger]').forEach((trigger) => {
-      const user = items.find((item) => String(item.id) === String(trigger.getAttribute('data-id')));
-      if (!user) return;
-      attachGlassMenu(trigger, () => menuItemsFor(user));
-    });
+  function onGlassMenuAction(event) {
+    const detail = event && event.detail ? event.detail : {};
+    const user = items.find((item) => String(item.id) === String(detail.userId));
+    if (!user) return;
+    if (detail.action === 'balance') openBalanceModal(user);
+    else if (detail.action === 'reset-password') openPasswordModal(user);
+    else if (detail.action === 'toggle-status') toggleStatus(user);
+    else if (detail.action === 'delete-user') deleteUser(user);
+    else if (detail.action === 'manage-admins') ctx.navigate('/admin/admins');
   }
+
+  window.addEventListener('glass-user-menu-action', onGlassMenuAction);
 
   async function load() {
-    closeActiveMenu({ restoreFocus: false });
+    unmountGlassUserMenus();
     tableBox.innerHTML = `<div class="loading-block">${ui.spinner()}<span>正在加载用户…</span></div>`;
     metaBox.textContent = '';
     pagerBox.innerHTML = '';
@@ -182,7 +176,7 @@ export async function render(root, ctx) {
         </table>
       </div>`;
       renderPager(total);
-      bindRowMenus();
+      syncGlassMenus();
     } catch (err) {
       if (handleAuthError(ctx, err)) return;
       items = [];
@@ -443,7 +437,10 @@ export async function render(root, ctx) {
     if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
   });
 
-  ctx.onCleanup(() => closeActiveMenu({ restoreFocus: false }));
+  ctx.onCleanup(() => {
+    window.removeEventListener('glass-user-menu-action', onGlassMenuAction);
+    unmountGlassUserMenus();
+  });
 
   load();
 }

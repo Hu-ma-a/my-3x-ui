@@ -643,3 +643,9 @@ html[data-theme="dark"] .gdm-panel {
     transition: none;
   }
 }
+.glass-user-menu {
+  display: inline-flex;
+  align-items: center;
+  min-width: 74px;
+  min-height: 32px;
+}

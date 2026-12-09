@@ -129,17 +129,20 @@ describe('前端模块与核心 API 契约一致', () => {
     }
   });
 
-  it('用户管理操作使用自研玻璃下拉菜单（零依赖）', () => {
+  it('用户管理操作接入 React GlassDropdownMenu island', () => {
     const users = read('assets/js/admin/users.js');
-    const menu = read('assets/js/core/glass-menu.js');
-    const css = read('assets/css/admin.css');
-    assert.match(users, /from '\.\.\/core\/glass-menu\.js'/, '用户管理应引入 glass-menu 组件');
-    assert.match(users, /attachGlassMenu\(/, '操作列应绑定玻璃下拉菜单');
-    assert.match(menu, /aria-haspopup/, '菜单触发器需要 ARIA 属性');
-    assert.match(menu, /setAttribute\('role', 'menu'\)/, '菜单需要 menu 角色');
-    assert.match(menu, /ArrowDown/, '菜单应支持方向键');
-    assert.ok(css.includes('.gdm-panel') && css.includes('.gdm-trigger'), '缺少玻璃菜单样式');
-    assert.ok(!css.includes('.a-row-actions'), '旧的行内操作样式应已移除');
+    const loader = read('assets/js/core/glass-island.js');
+    const widget = path.join(PUBLIC, 'assets/glass/glass-widget.js');
+    const widgetCss = path.join(PUBLIC, 'assets/glass/glass-widget.css');
+    assert.match(users, /from '\.\.\/core\/glass-island\.js'/, '用户管理应引入玻璃菜单 island 加载器');
+    assert.match(users, /data-glass-user-menu/, '操作列应输出 React 菜单挂载点');
+    assert.match(users, /glass-user-menu-action/, '页面应监听 React 菜单动作事件');
+    assert.match(loader, /glass-widget\.js/, '加载器应加载 glass-widget.js');
+    assert.ok(fs.existsSync(widget), '缺少已构建的 glass-widget.js');
+    assert.ok(fs.existsSync(widgetCss), '缺少已构建的 glass-widget.css');
+    assert.ok(fs.statSync(widget).size > 100000, 'glass-widget.js 构建产物不完整');
+    assert.match(fs.readFileSync(widget, 'utf8'), /attachShadow/, '菜单应运行在 Shadow DOM 中避免样式污染');
+    assert.match(loader, /mount|Mount/, '加载器需要挂载方法');
   });
 
   it('充值按钮接入 sweep 波纹转场', () => {

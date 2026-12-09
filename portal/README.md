@@ -541,5 +541,6 @@ API Token 是较新 3x-ui 才有的功能，入口在「设置 → 安全设定 
 - [docs/API.md](docs/API.md) —— **完整 API 文档**（认证、用户/管理后台接口、支付回调、错误码、数据结构、curl 示例）
 - [docs/DEPLOY.md](docs/DEPLOY.md) —— 部署与运维手册（Docker / systemd / nginx / 备份恢复 / 排障）
 - [docs/api-contract.md](docs/api-contract.md) —— 前后端 API 契约（接口、订单状态、开通规则、设置键）
+- [glass-island/](glass-island/) —— 用户管理玻璃下拉菜单的 React island 源码与构建说明（构建产物已放在 `public/assets/glass/`，服务器不需要安装 npm 依赖）
 - [docs/frontend-spec.md](docs/frontend-spec.md) —— 前端页面规范
 - [docs/design-system.md](docs/design-system.md) —— 视觉设计规范 v3（卡片定价页风格：居中标题、三列价格卡、推荐卡高亮、全站卡片堆叠）

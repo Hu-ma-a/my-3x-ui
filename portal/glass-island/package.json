@@ -1,0 +1,22 @@
+{
+  "name": "portal-glass-island",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build-js.mjs && node node_modules/@tailwindcss/cli/dist/index.mjs -i src/index.css -o dist/glass-widget.css --minify",
+    "build:js": "node build-js.mjs",
+    "build:css": "node node_modules/@tailwindcss/cli/dist/index.mjs -i src/index.css -o dist/glass-widget.css --minify"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.27.0",
+    "tailwindcss": "^4.3.3"
+  }
+}
